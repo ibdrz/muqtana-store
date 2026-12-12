@@ -48,7 +48,9 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers });
     }
-    if (origin !== ORIGIN) return json({ error: "Origin not allowed" }, 403);
+    // Direct browser address-bar requests have no Origin header. Allow those
+    // for the read-only catalog endpoints, while rejecting other web origins.
+    if (origin && origin !== ORIGIN) return json({ error: "Origin not allowed" }, 403);
     if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, headers);
 
     const url = new URL(request.url);
